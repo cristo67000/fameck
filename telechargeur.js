@@ -41,7 +41,8 @@ async function installer(m) {
   var signal = controleur.signal;
   try {
     var racine = await navigator.storage.getDirectory();
-    var paquets = await racine.getDirectoryHandle("paquets", { create: true });
+    // même dossier que stockage.js : propre à Fameck (l'origine est partagée avec d'autres applications)
+    var paquets = await racine.getDirectoryHandle("paquets-fameck", { create: true });
     var dossier = await paquets.getDirectoryHandle(m.cle, { create: true });
     /* Reprise ou nouvelle version ? Un morceau déjà présent n'est réutilisable
        que s'il appartient à la version en cours de téléchargement : on le sait
