@@ -46,9 +46,14 @@ var Stockage = (function () {
   }
 
   // ---------- OPFS ----------
+  /* Dossier propre à cette application : sur GitHub Pages, toutes les applications
+     du même compte partagent une seule origine (et donc un seul OPFS). Avec un
+     dossier « paquets » commun, les paquets « fond », « topo », « relief »… de Soest
+     ou de Rhin supérieur passeraient pour ceux de Fameck, et inversement. */
+  var DOSSIER_OPFS = "paquets-fameck";
   function dossierPaquets(creer) {
     return navigator.storage.getDirectory().then(function (racine) {
-      return racine.getDirectoryHandle("paquets", { create: !!creer });
+      return racine.getDirectoryHandle(DOSSIER_OPFS, { create: !!creer });
     });
   }
 
