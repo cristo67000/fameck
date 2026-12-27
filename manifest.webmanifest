@@ -1,0 +1,18 @@
+{
+  "name": "Fameck — la ville et ses environs, hors ligne",
+  "short_name": "Fameck",
+  "description": "Fameck (Moselle) et ses environs sans réseau : Plan IGN de Hayange à Guénange et de Thionville à Amnéville et Rombas, carte de la Moselle, itinéraires à pied, à vélo, en voiture et en bus, patrimoine, histoire en cartes, traces GPX.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#1b4f8f",
+  "categories": ["navigation", "travel", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

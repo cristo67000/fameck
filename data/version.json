@@ -1,0 +1,328 @@
+{
+ "paquets": {
+  "fond": {
+   "nom": "Fond de carte Fameck et environs",
+   "taille": 12720321,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/fond/fond.000"
+   ],
+   "sha256": "f64d3c30c6af60f8a80a8ef2164118be79349f6cefe894da972e97718e04062d",
+   "zoom_min": 0,
+   "zoom_max": 15,
+   "tuiles": 1044,
+   "osm": "2026-12-26",
+   "source": "Protomaps 20261226"
+  },
+  "moselle": {
+   "nom": "Carte de la Moselle",
+   "taille": 17252846,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/moselle/moselle.000"
+   ],
+   "sha256": "b2651fd705733a0e36a8fd76ab59785bd3142b682d5309cae7239cc464a003d2",
+   "zoom_min": 0,
+   "zoom_max": 12,
+   "tuiles": 347,
+   "osm": "2026-12-26",
+   "source": "Protomaps 20261226"
+  },
+  "contexte": {
+   "nom": "Contexte Europe",
+   "taille": 6221567,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/contexte/contexte.000"
+   ],
+   "sha256": "b0f1a49aff4c83f48dccb63173d241fe82fe882bf4b5bcdf5ce57cda3f1db2ad",
+   "zoom_min": 0,
+   "zoom_max": 6,
+   "tuiles": 110,
+   "osm": "2026-12-26",
+   "source": "Protomaps 20261226"
+  },
+  "topo": {
+   "nom": "Carte topographique (Plan IGN)",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 62261165,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/topo/topo.000",
+    "data/topo/topo.001"
+   ],
+   "sha256": "2dbff48acbeb30430c8efe24984c013257eea2c28808a4869a8cfa5e7e1722b3",
+   "zoom_min": 6,
+   "zoom_max": 16,
+   "tuiles": 1486,
+   "osm": "2026-12-27",
+   "bornes": [
+    5.873,
+    48.508,
+    7.6595,
+    49.5349
+   ],
+   "source": "IGN, Plan IGN v2 (Licence Ouverte Etalab 2.0)",
+   "zoom_max_partout": 15,
+   "zoom_max_moselle": 12
+  },
+  "relief": {
+   "nom": "Relief (altitudes)",
+   "type": "raster-dem",
+   "encodage": "terrarium",
+   "format": "webp",
+   "taille": 3466896,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/relief/relief.000"
+   ],
+   "sha256": "15cabb57858d1247ce8e76b7b6791ce9c43963cf6245563b1b89c5f7da9450c1",
+   "zoom_min": 0,
+   "zoom_max": 13,
+   "tuiles": 120,
+   "osm": "2026-12-27",
+   "source": "Terrain Tiles Terrarium (EU-DEM 25 m)"
+  },
+  "adresses": {
+   "nom": "Adresses Fameck et environs",
+   "type": "index",
+   "taille": 559483,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/adresses/adresses.000"
+   ],
+   "sha256": "0f30303893940b0715f57676a41346cb9ab4ab4000a8e24c5a518695e738e165",
+   "adresses": 90659,
+   "rues": 4745,
+   "osm": "2026-12-27",
+   "source": "Base Adresse Nationale"
+  },
+  "volumes": {
+   "nom": "Bâtiments 3D (volumes)",
+   "type": "vector",
+   "taille": 2602017,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/volumes/volumes.000"
+   ],
+   "sha256": "90f3564558339f12e6a7ded0709d3dbcb2d61c967f192e8cded6f42eb9f41fec",
+   "zoom_min": 15,
+   "zoom_max": 15,
+   "tuiles": 559,
+   "batiments": 165990,
+   "osm": "2026-12-26",
+   "source": "OpenStreetMap"
+  },
+  "cassini": {
+   "nom": "Carte de Cassini (XVIIIe siècle)",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 6365948,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/cassini/cassini.000"
+   ],
+   "sha256": "031fd21d6941577caca4dd7762a44fb6d574c7180f9959b281786cf7573bc44c",
+   "zoom_min": 8,
+   "zoom_max": 13,
+   "tuiles": 87,
+   "osm": "2026-12-27",
+   "bornes": [
+    5.985,
+    49.21,
+    6.255,
+    49.405
+   ],
+   "source": "BnF et IGN, carte de Cassini (Géoplateforme)",
+   "epoque": "vers 1760-1780",
+   "histoire": true,
+   "zoom_max_partout": 13
+  },
+  "etatmajor": {
+   "nom": "Carte de l'état-major (1820-1866)",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 8603248,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/etatmajor/etatmajor.000"
+   ],
+   "sha256": "d33692267c5c364294e40a980556eb6e82d2221ce4bf13fd51fdc60a849b200e",
+   "zoom_min": 9,
+   "zoom_max": 14,
+   "tuiles": 281,
+   "osm": "2026-12-27",
+   "bornes": [
+    5.985,
+    49.21,
+    6.255,
+    49.405
+   ],
+   "source": "IGN, Géoplateforme (Licence Ouverte Etalab 2.0)",
+   "epoque": "1820-1866",
+   "histoire": true,
+   "zoom_max_partout": 14
+  },
+  "carte1950": {
+   "nom": "Carte IGN de 1950",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 18752804,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/carte1950/carte1950.000"
+   ],
+   "sha256": "c09b561c400dbf547a68081040c9da66ba4347eee4453404a32a839d3b9166c5",
+   "zoom_min": 9,
+   "zoom_max": 14,
+   "tuiles": 281,
+   "osm": "2026-12-27",
+   "bornes": [
+    5.985,
+    49.21,
+    6.255,
+    49.405
+   ],
+   "source": "IGN, Géoplateforme (Licence Ouverte Etalab 2.0)",
+   "epoque": "vers 1950",
+   "histoire": true,
+   "zoom_max_partout": 14
+  },
+  "photo1950": {
+   "nom": "Photos aériennes 1950-1965",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 13561973,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/photo1950/photo1950.000"
+   ],
+   "sha256": "7cdb1c9a8a69ba8ce71415500b821b7e7cd16cae74e939e99e1e5bb39d94425f",
+   "zoom_min": 11,
+   "zoom_max": 16,
+   "tuiles": 290,
+   "osm": "2026-12-27",
+   "bornes": [
+    6.0528,
+    49.2705,
+    6.1589,
+    49.3252
+   ],
+   "source": "IGN, Géoplateforme (Licence Ouverte Etalab 2.0)",
+   "epoque": "1950-1965",
+   "histoire": true,
+   "zoom_max_partout": 15
+  },
+  "photo1965": {
+   "nom": "Photos aériennes 1965-1980",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 17318088,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/photo1965/photo1965.000"
+   ],
+   "sha256": "47514b4e781e3b4c5bec631ddf10aadd8da26825087b7eed70284a4f1057e6e5",
+   "zoom_min": 11,
+   "zoom_max": 16,
+   "tuiles": 290,
+   "osm": "2026-12-27",
+   "bornes": [
+    6.0528,
+    49.2705,
+    6.1589,
+    49.3252
+   ],
+   "source": "IGN, Géoplateforme (Licence Ouverte Etalab 2.0)",
+   "epoque": "1965-1980",
+   "histoire": true,
+   "zoom_max_partout": 15
+  },
+  "photo2000": {
+   "nom": "Photos aériennes 2000-2005",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 13313212,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/photo2000/photo2000.000"
+   ],
+   "sha256": "6aafae69689c2a448b92e22dca2edac710596c91c1450efc26c6a08012e1deeb",
+   "zoom_min": 11,
+   "zoom_max": 16,
+   "tuiles": 290,
+   "osm": "2026-12-27",
+   "bornes": [
+    6.0528,
+    49.2705,
+    6.1589,
+    49.3252
+   ],
+   "source": "IGN, Géoplateforme (Licence Ouverte Etalab 2.0)",
+   "epoque": "2000-2005",
+   "histoire": true,
+   "zoom_max_partout": 15
+  },
+  "photo": {
+   "nom": "Photos aériennes actuelles",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 25823890,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/photo/photo.000"
+   ],
+   "sha256": "21656dc4d605c042833a54efc6acfda2c8f1e0b16b31d74189ead540d83fab7f",
+   "zoom_min": 10,
+   "zoom_max": 16,
+   "tuiles": 519,
+   "osm": "2026-12-27",
+   "bornes": [
+    5.985,
+    49.21,
+    6.255,
+    49.405
+   ],
+   "source": "IGN, Géoplateforme (Licence Ouverte Etalab 2.0)",
+   "epoque": "aujourd'hui",
+   "histoire": true,
+   "zoom_max_partout": 15
+  },
+  "lidar": {
+   "nom": "Relief du sol (LiDAR HD)",
+   "type": "raster",
+   "format": "webp",
+   "taille_tuile": 512,
+   "taille": 8013682,
+   "taille_morceau": 48000000,
+   "morceaux": [
+    "data/lidar/lidar.000"
+   ],
+   "sha256": "8919b90503a8414042423a21e3a20c1442cf73b355708dea72b746d17c7d0f33",
+   "zoom_min": 12,
+   "zoom_max": 16,
+   "tuiles": 288,
+   "osm": "2026-12-27",
+   "bornes": [
+    6.0528,
+    49.2705,
+    6.1589,
+    49.3252
+   ],
+   "source": "IGN, Géoplateforme (Licence Ouverte Etalab 2.0)",
+   "epoque": "relevé laser récent",
+   "histoire": true,
+   "zoom_max_partout": 15
+  }
+ },
+ "build": "2026-12-27 11:59"
+}
