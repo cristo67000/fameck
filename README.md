@@ -34,7 +34,9 @@ Trois fonds au choix (bouton en haut à droite, ou menu Plus) : **Plan IGN**, **
 **Modes de déplacement** — quatre pastilles en haut de la carte ; chacune allume ou éteint ce
 qui sert à ce mode (l'affichage est donc facultatif, plusieurs modes peuvent se cumuler) :
 
-- 🚶 **à pied** : sentiers balisés, chemins, escaliers, bancs, points d'eau, abris, pique-nique ;
+- 🚶 **à pied** : chemins, escaliers, bancs, points d'eau, abris, pique-nique ; les sentiers
+  balisés sont une option (menu Plus, ou volet Circuits), sinon un circuit ne s'affiche que
+  lorsqu'on le choisit ;
 - 🚲 **à vélo** : pistes, bandes, voies vertes, itinéraires balisés, arceaux, réparation ;
 - 🚗 **en voiture** : parkings, stations-service, bornes de recharge, covoiturage, sens uniques ;
 - 🚌 **en bus** : arrêts et lignes TeMo'b et Fluo 57, prochains départs au toucher d'un arrêt.
@@ -60,7 +62,8 @@ des hameaux, Morlange, boucles à vélo), 45 sentiers et 24 itinéraires cyclabl
 **Histoire** (bouton du bas) : récit en dix périodes, 40 dates, les cinq villages d'origine,
 courbe de la population de 1793 à 2025, et **huit cartes d'époque** superposables à la carte
 d'aujourd'hui avec curseur de transparence : Cassini (XVIIIe s.), état-major (1820-1866), carte
-de 1950, photos aériennes 1950-1965, 1965-1980, 2000-2005 et actuelles, relief LiDAR.
+de 1950, photos aériennes 1950-1965, 1965-1980, 2000-2005 et actuelles, relief LiDAR. Le
+bouton « Carte actuelle » posé sur la carte (ou la touche Échap) ramène à aujourd'hui.
 
 ## Ce qu'internet ajoute (facultatif)
 

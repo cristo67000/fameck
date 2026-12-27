@@ -7,6 +7,9 @@
  *   (1820-1866), carte de 1950, photographies aériennes 1950-1965, 1965-1980,
  *   2000-2005 et actuelles, relief LiDAR. Une frise permet de passer de l'une à
  *   l'autre, un curseur de transparence de comparer avec la carte d'aujourd'hui.
+ *   Revenir à la carte actuelle se fait d'un geste, où qu'on soit : bouton
+ *   « Carte actuelle » du bandeau posé sur la carte, bouton en tête du volet,
+ *   premier bouton de la frise, touche Échap, ou simple changement de fond.
  *   Chaque document est un paquet hors ligne (build/histoire_cartes.py) ; hors du
  *   secteur de Fameck, les tuiles viennent de l'IGN quand il y a du réseau.
  * - Étapes du développement : repères colorés par époque (villages d'origine,
@@ -52,8 +55,16 @@ var Histoire = (function () {
 
   /* La carte d'époque se glisse au-dessus du fond (Plan IGN compris), sous les
      transports, les lieux et la position. Rejoué après chaque changement de style. */
+  var dernierFond = Carte.reglage("fond");
   function poserCouches(m) {
     var avant = m.getLayer("emprise-contour") ? "emprise-contour" : (m.getLayer("reperes-modules") ? "reperes-modules" : undefined);
+    /* Choisir un fond (Plan IGN, OpenStreetMap, photo) pendant qu'une carte d'époque
+       est affichée, c'est demander la carte d'aujourd'hui : on quitte l'époque. */
+    var fond = Carte.reglage("fond");
+    if (fond !== dernierFond) {
+      dernierFond = fond;
+      if (etat.carte) { etat.carte = null; majBandeau(); majAvis(); Panneau.message("Carte actuelle"); }
+    }
     if (etat.carte && Carte.rasters[etat.carte]) {
       var id = "histoire-" + etat.carte;
       if (!m.getSource(id)) {
@@ -87,7 +98,15 @@ var Histoire = (function () {
     etat.carte = cle && Carte.rasters[cle] ? cle : null;
     poserCouches(carte);
     majBandeau();
+    majAvis();
     if (etat.carte) annoncerCouverture(etat.carte);
+  }
+  /* Retour à la carte d'aujourd'hui : même endroit, même zoom, pour comparer. */
+  function revenir() {
+    if (!etat.carte) return;
+    montrer(null);
+    Panneau.message("Carte actuelle");
+    if (Panneau.estOuvert("histoire") && etat.onglet === "cartes") ouvrirPanneau("cartes");
   }
   function definirOpacite(v) {
     etat.opacite = v;
@@ -115,7 +134,7 @@ var Histoire = (function () {
     }).catch(function () {});
   }
 
-  // ---------- bandeau sur la carte : document affiché, transparence, fermeture ----------
+  // ---------- bandeau sur la carte : document affiché, transparence, retour à aujourd'hui ----------
   var bandeau = document.createElement("div");
   bandeau.id = "bandeau-histoire";
   bandeau.hidden = true;
@@ -130,14 +149,41 @@ var Histoire = (function () {
     x[0].type = "button"; x[0].textContent = x[1]; x[0].title = x[2]; x[0].setAttribute("aria-label", x[2]);
     x[0].addEventListener("click", function () { voisine(x[3]); });
   });
-  bFermer.type = "button"; bFermer.textContent = "✕"; bFermer.title = "Revenir à la carte d'aujourd'hui"; bFermer.setAttribute("aria-label", bFermer.title);
-  bFermer.addEventListener("click", function () { montrer(null); if (Panneau.estOuvert("histoire")) ouvrirPanneau(); });
+  /* Le retour est un bouton qui dit ce qu'il fait : une croix laissait croire
+     qu'on ne refermait que le bandeau. */
+  bFermer.type = "button"; bFermer.className = "retour"; bFermer.title = "Revenir à la carte actuelle (touche Échap)";
+  bFermer.appendChild(document.createTextNode("↩ Carte actuelle"));
+  bFermer.addEventListener("click", revenir);
   var curseur = document.createElement("input");
   curseur.type = "range"; curseur.min = "0"; curseur.max = "100"; curseur.step = "5";
   curseur.setAttribute("aria-label", "Transparence de la carte d'époque");
   curseur.addEventListener("input", function () { definirOpacite(+curseur.value / 100); });
-  [bPrec, bTitre, bSuiv, curseur, bFermer].forEach(function (x) { bandeau.appendChild(x); });
+  var rangEpoque = document.createElement("div"), rangRetour = document.createElement("div");
+  rangEpoque.className = "rang epoque";
+  rangRetour.className = "rang";
+  [bPrec, bTitre, bSuiv].forEach(function (x) { rangEpoque.appendChild(x); });
+  [curseur, bFermer].forEach(function (x) { rangRetour.appendChild(x); });
+  bandeau.appendChild(rangEpoque);
+  bandeau.appendChild(rangRetour);
   document.body.appendChild(bandeau);
+  /* Échap ramène à la carte actuelle quand aucun volet n'est ouvert (sinon Échap ferme le volet). */
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape" || !etat.carte || Panneau.estOuvert() || document.body.classList.contains("recherche-ouverte")) return;
+    revenir();
+  });
+
+  /* Avis en tête du volet Histoire, quel que soit l'onglet : quelle carte d'époque
+     est affichée, et le bouton pour revenir à la carte actuelle. */
+  var avis = null;
+  function majAvis() {
+    if (!avis || !document.contains(avis)) return;
+    var c = etat.carte && carteDe(etat.carte);
+    avis.textContent = "";
+    avis.hidden = !c;
+    if (!c) return;
+    avis.appendChild(el("span", "", "Sur la carte : " + c.titre + " (" + c.date + ")"));
+    avis.appendChild(Panneau.bouton("↩ Revenir à la carte actuelle", revenir, "primaire"));
+  }
   function majBandeau() {
     var c = etat.carte && carteDe(etat.carte);
     bandeau.hidden = !c;
@@ -145,12 +191,19 @@ var Histoire = (function () {
     if (!c) return;
     bTitre.textContent = c.titre + " · " + c.date;
     curseur.value = String(Math.round(etat.opacite * 100));
+    if (donnees) {
+      var rang = donnees.cartes.map(function (x) { return x.cle; }).indexOf(etat.carte);
+      bPrec.disabled = rang === 0;
+      bSuiv.disabled = rang === donnees.cartes.length - 1;
+    }
   }
   function voisine(sens) {
     if (!donnees) return;
     var cles = donnees.cartes.map(function (c) { return c.cle; }), i = cles.indexOf(etat.carte);
     var j = Math.max(0, Math.min(cles.length - 1, i + sens));
-    if (j !== i) { montrer(cles[j]); if (Panneau.estOuvert("histoire")) ouvrirPanneau("cartes"); }
+    if (j !== i) { montrer(cles[j]); if (Panneau.estOuvert("histoire") && etat.onglet === "cartes") ouvrirPanneau("cartes"); }
+    bPrec.disabled = j === 0;
+    bSuiv.disabled = j === cles.length - 1;
   }
 
   // ---------- population ----------
@@ -205,6 +258,10 @@ var Histoire = (function () {
       if (onglet) { etat.onglet = onglet; sauver(); }
       var corps = Panneau.ouvrir("Histoire de Fameck", d.titre, "histoire");
       var contenu = el("div", "histoire");
+      avis = el("div", "avis-epoque");
+      avis.setAttribute("role", "status");
+      corps.appendChild(avis);
+      majAvis();
       corps.appendChild(Panneau.choix([["recit", "Récit"], ["cartes", "Cartes"], ["reperes", "Dates"], ["population", "Population"], ["hameaux", "Hameaux"]], etat.onglet,
         function (v) { etat.onglet = v; sauver(); remplir(v); }));
       corps.appendChild(contenu);
@@ -267,17 +324,24 @@ var Histoire = (function () {
           var frise = el("div", "frise");
           frise.setAttribute("role", "group");
           frise.setAttribute("aria-label", "Époques");
-          var aujourdhui = Panneau.bouton("Aujourd'hui", function () { montrer(null); remplir("cartes"); });
+          // « Aujourd'hui » en premier : toujours visible, sans faire défiler la frise
+          var aujourdhui = Panneau.bouton("", function () { montrer(null); remplir("cartes"); }, "aujourdhui");
+          aujourdhui.appendChild(el("b", "", "Aujourd'hui"));
+          aujourdhui.appendChild(el("small", "", "Carte actuelle"));
           aujourdhui.setAttribute("aria-pressed", etat.carte ? "false" : "true");
+          frise.appendChild(aujourdhui);
+          var choisie = null;
           d.cartes.forEach(function (c) {
             var b = Panneau.bouton("", function () { montrer(c.cle); remplir("cartes"); });
             b.appendChild(el("b", "", c.cle === "lidar" ? "Relief" : String(c.annee)));
             b.appendChild(el("small", "", c.titre.replace("Photos aériennes", "Photos").replace(" (LiDAR HD)", "")));
             b.setAttribute("aria-pressed", etat.carte === c.cle ? "true" : "false");
+            if (etat.carte === c.cle) choisie = b;
             frise.appendChild(b);
           });
-          frise.appendChild(aujourdhui);
           contenu.appendChild(frise);
+          // l'époque affichée doit être en vue dans la frise, sans faire bouger le volet
+          if (choisie) frise.scrollLeft = Math.max(0, choisie.offsetLeft - frise.clientWidth / 2 + choisie.offsetWidth / 2);
           var c = etat.carte && carteDe(etat.carte);
           if (c) {
             contenu.appendChild(el("h3", "", c.titre + " — " + c.date));
@@ -296,7 +360,7 @@ var Histoire = (function () {
                 " ; ailleurs, les tuiles viennent de l'IGN quand il y a du réseau.";
             }).catch(function () {});
           } else {
-            contenu.appendChild(el("p", "", "La carte d'aujourd'hui est affichée. Huit documents remontent le temps, de la carte de Cassini au relief laser qui montre le sol sous la forêt."));
+            contenu.appendChild(el("p", "", "La carte actuelle est affichée. Huit documents remontent le temps, de la carte de Cassini au relief laser qui montre le sol sous la forêt. Pour revenir ensuite : « Aujourd'hui », ou le bouton « Carte actuelle » posé sur la carte."));
           }
           var vues = el("div", "actions");
           vues.appendChild(Panneau.bouton("Voir Fameck", function () { Carte.cadrer("commune"); }, "primaire"));
@@ -390,5 +454,5 @@ var Histoire = (function () {
     }
   });
 
-  return { ouvrirPanneau: ouvrirPanneau, montrer: montrer, charger: charger, carteAffichee: function () { return etat.carte; } };
+  return { ouvrirPanneau: ouvrirPanneau, montrer: montrer, revenir: revenir, charger: charger, carteAffichee: function () { return etat.carte; } };
 })();

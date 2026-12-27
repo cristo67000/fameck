@@ -4,8 +4,10 @@
  * Quatre pastilles en haut de la carte. Chacune allume ou éteint ce qui sert à ce
  * mode — l'affichage est donc facultatif, et plusieurs modes peuvent être montrés
  * ensemble :
- *   à pied      sentiers balisés, chemins, escaliers, bancs, points d'eau, abris,
- *               tables de pique-nique, aires de jeux ;
+ *   à pied      chemins, escaliers, bancs, points d'eau, abris, tables de
+ *               pique-nique, aires de jeux — et, EN OPTION, tous les sentiers
+ *               balisés (ils couvraient la carte de tirets rouges : par défaut,
+ *               un circuit ne s'affiche que choisi dans le volet « Circuits ») ;
  *   à vélo      pistes, bandes et voies vertes, itinéraires cyclables balisés,
  *               arceaux, stations de réparation ;
  *   en voiture  parkings, stations-service, bornes de recharge, aires de
@@ -18,13 +20,14 @@ var Modes = (function () {
   var carte = Carte.instance();
   var CLE = "fameck.modes";
   var LISTE = [
-    { id: "pied", nom: "À pied", emoji: "🚶", itineraire: "pedestrian", aide: "Sentiers balisés, chemins, escaliers, bancs, points d'eau, abris, pique-nique, jeux." },
+    { id: "pied", nom: "À pied", emoji: "🚶", itineraire: "pedestrian", aide: "Chemins, escaliers, bancs, points d'eau, abris, pique-nique, jeux. Sentiers balisés en option (volet Circuits)." },
     { id: "velo", nom: "À vélo", emoji: "🚲", itineraire: "bicycle", aide: "Pistes, bandes, voies vertes, itinéraires balisés, arceaux, stations de réparation." },
     { id: "voiture", nom: "En voiture", emoji: "🚗", itineraire: "auto", aide: "Parkings, stations-service, bornes de recharge, covoiturage, sens uniques." },
     { id: "bus", nom: "En bus", emoji: "🚌", itineraire: "bus", aide: "Arrêts et lignes TeMo'b et Fluo, prochains départs au toucher d'un arrêt." }
   ];
   var etat = (function () {
-    var defaut = { pied: true, velo: false, voiture: false, bus: true };
+    // `sentiers` n'est pas un mode : c'est l'option « tous les sentiers balisés » du mode à pied
+    var defaut = { pied: true, velo: false, voiture: false, bus: true, sentiers: false };
     try { return Object.assign(defaut, JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) { return defaut; }
   })();
   var ecouteurs = [];
@@ -44,6 +47,18 @@ var Modes = (function () {
     if (valeur && window.Itineraires && Itineraires.definirMode) Itineraires.definirMode(m.itineraire);
     if (!silencieux) Panneau.message(m.emoji + " " + m.nom + (valeur ? " : affiché — " + m.aide : " : masqué"), valeur ? 5000 : 2500);
     ecouteurs.forEach(function (fn) { try { fn(id, !!valeur); } catch (e) { console.error(e); } });
+  }
+
+  /* Option du mode à pied : montrer tous les sentiers balisés. L'allumer allume
+     aussi le mode à pied, sans quoi rien ne changerait à l'écran. */
+  function sentiers() { return !!etat.sentiers; }
+  function definirSentiers(valeur, silencieux) {
+    if (etat.sentiers === !!valeur) return;
+    etat.sentiers = !!valeur;
+    try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* mode privé */ }
+    if (valeur && !etat.pied) definir("pied", true, true);
+    appliquer();
+    if (!silencieux) Panneau.message(valeur ? "Sentiers balisés affichés (tirets rouges)" : "Sentiers balisés masqués", 3000);
   }
 
   // ---------- pastilles ----------
@@ -126,7 +141,7 @@ var Modes = (function () {
 
   function chargerReseaux() {
     if (!window.Routage) return;
-    var voulus = ["pied", "velo", "voiture"].filter(function (id) { return etat[id] && !reseaux[id]; });
+    var voulus = ["pied", "velo", "voiture"].filter(function (id) { return etat[id] && !reseaux[id] && (id !== "pied" || etat.sentiers); });
     if (!voulus.length) return;
     Routage.charger().then(function () {
       voulus.forEach(function (id) {
@@ -140,7 +155,8 @@ var Modes = (function () {
   function appliquer() {
     Object.keys(COUCHES).forEach(function (id) {
       COUCHES[id].forEach(function (couche) {
-        if (carte.getLayer(couche)) carte.setLayoutProperty(couche, "visibility", etat[id] ? "visible" : "none");
+        var visible = etat[id] && (id !== "pied" || etat.sentiers);      // sentiers balisés : seulement si l'option est cochée
+        if (carte.getLayer(couche)) carte.setLayoutProperty(couche, "visibility", visible ? "visible" : "none");
       });
     });
     chargerReseaux();
@@ -152,13 +168,23 @@ var Modes = (function () {
   function ajouterReglages(corps) {
     LISTE.forEach(function (m) {
       corps.appendChild(Panneau.interrupteur(m.emoji + " " + m.nom, etat[m.id], function (v) { definir(m.id, v, true); }, m.aide));
+      if (m.id === "pied") {
+        var option = Panneau.interrupteur("Sentiers balisés sur la carte", etat.sentiers, function (v) {
+          definirSentiers(v, true);
+          // l'option a pu allumer le mode à pied : son interrupteur, juste au-dessus, suit
+          var casePied = option.previousElementSibling && option.previousElementSibling.querySelector("input");
+          if (casePied) casePied.checked = etat.pied;
+        }, "Tous les circuits de randonnée balisés, en tirets rouges. Sans l'option, un circuit s'affiche quand on le choisit dans « Circuits ».");
+        option.classList.add("sous-option");
+        corps.appendChild(option);
+      }
     });
   }
 
   /* Légende des tracés, affichée dans le menu « Plus ». */
   function legende() {
     var el = Panneau.element, ul = el("ul", "legende");
-    [["trait balise", "Sentier balisé (à pied)"], ["trait piste", "Piste cyclable, voie verte"], ["trait bande", "Bande cyclable"],
+    [["trait balise", "Sentier balisé (option du mode à pied)"], ["trait piste", "Piste cyclable, voie verte"], ["trait bande", "Bande cyclable"],
      ["trait veloroute", "Itinéraire cyclable balisé sur route"], ["trait sens", "Rue à sens unique (en voiture, zoom fort)"],
      ["trait commune", "Limite de la commune de Fameck"], ["trait secteur", "Secteur détaillé : itinéraires et carte au 1:10 000"]].forEach(function (l) {
       var li = el("li", "", "");
@@ -170,5 +196,6 @@ var Modes = (function () {
   }
 
   return { actif: actif, actifs: actifs, definir: definir, surChangement: surChangement, liste: LISTE, appliquer: appliquer,
+           sentiers: sentiers, definirSentiers: definirSentiers,
            ajouterReglages: ajouterReglages, legende: legende };
 })();
