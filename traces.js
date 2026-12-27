@@ -406,6 +406,10 @@ var Traces = (function () {
         Navigation.ajouterSectionTraces(contenu);
         return;
       }
+      if (quoi === "pied" && window.Modes && Modes.definirSentiers) {
+        contenu.appendChild(Panneau.interrupteur("Afficher tous les sentiers balisés sur la carte", Modes.sentiers(), function (v) { Modes.definirSentiers(v, true); },
+          "En tirets rouges, avec le mode « à pied ». Décoché, la carte reste dégagée : choisissez un sentier ci-dessous pour ne voir que lui."));
+      }
       var ul = el("ul", "liste");
       contenu.appendChild(ul);
       charger().then(function () {
